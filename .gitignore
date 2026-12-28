@@ -1,0 +1,8 @@
+# Your personal settings
+.env
+.env.*
+!.env.sample
+
+# Local progress and leftovers
+.quest/
+__pycache__/

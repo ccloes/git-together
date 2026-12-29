@@ -1,0 +1,19 @@
+# The lab's container. VS Code uses it through .devcontainer/devcontainer.json.
+# Without VS Code:  docker compose run --rm -p 8000:8000 -e HOST=0.0.0.0 lab bash
+name: git-together
+
+services:
+  lab:
+    build: .devcontainer
+    init: true
+    command: sleep infinity
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      # Kept when the container is rebuilt: your practice repos, your git settings and GitHub login
+      - practice:/home/student/git-together-work
+      - settings:/home/student/.config
+
+volumes:
+  practice:
+  settings:

@@ -39,9 +39,33 @@ Ideas in one place: [`docs/CONCEPTS.md`](docs/CONCEPTS.md). Commands in one plac
 
 ---
 
-## Step 0: Install prerequisites (from a bare machine)
+## Step 0: Open the lab
 
-You need **git** 2.28 or newer, **make**, **Python 3.8** or newer, the **GitHub CLI** (`gh`), and a free [GitHub account](https://github.com/signup). `make prereqs` installs whatever is missing.
+You need a free [GitHub account](https://github.com/signup), and the lab open in one of these two ways.
+
+### The easy way: a dev container (any computer)
+
+Everything is installed for you inside a container, and it's the same for the whole class.
+
+1. Install [VS Code](https://code.visualstudio.com), its [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers), and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine on Linux). Start Docker.
+2. Get the lab: `git clone https://github.com/ccloes/git-together`. No git on your computer? On the repo page choose **Code → Download ZIP** and unzip it.
+3. In VS Code, choose **File → Open Folder** and pick the `git-together` folder. Then press `F1` and choose **Dev Containers: Reopen in Container**.
+4. Wait for the first build, which takes a few minutes. When it ends with `✅ Tools`, open a terminal in VS Code: **Terminal → New Terminal**.
+
+Your practice repos, git settings and GitHub login are kept in Docker volumes, so rebuilding the container doesn't lose them. To edit a practice repo in VS Code, run `code "$WORK/ship"` in that terminal.
+
+<details><summary>Dev container without VS Code</summary>
+
+```bash
+git clone https://github.com/ccloes/git-together && cd git-together
+docker compose run --rm -p 8000:8000 -e HOST=0.0.0.0 lab bash
+```
+Use `nano` to edit files. Your practice repos are kept after you type `exit`.
+</details>
+
+### Or install the tools yourself
+
+You need **git** 2.28 or newer, **make**, **Python 3.8** or newer, and the **GitHub CLI** (`gh`). `make prereqs` installs whatever is missing.
 
 <details><summary><b>🍎 macOS</b></summary>
 
@@ -75,8 +99,6 @@ git clone https://github.com/ccloes/git-together && cd git-together
 make prereqs
 ```
 </details>
-
-Prefer containers? Open the repo in VS Code and choose **Reopen in Container**. Keep `WORK` on its default, and remember that your practice repos disappear with the container.
 
 ## Step 1: Come aboard
 
@@ -122,7 +144,7 @@ Working alone? Say yes to that question in `make setup`, or set `SOLO=1` in `.en
 ## Step 3: Clean up
 
 * `make clean-local` forgets your badges.
-* Your practice repos are in `~/git-together-work`. Delete that folder when you're done.
+* Your practice repos are in `~/git-together-work`. Delete that folder when you're done. Used the dev container? `docker compose down --volumes`, run from the lab folder on your computer, deletes the container, your practice repos and the saved GitHub login.
 * Delete `our-ship` on GitHub under **Settings → Danger Zone**, or keep it. Your first reviewed pull request is worth showing.
 
 ## Troubleshooting
@@ -131,6 +153,8 @@ Working alone? Say yes to that question in `make setup`, or set `SOLO=1` in `.en
 |---|---|
 | Stuck in a text editor after a merge or revert | Vim: press `Esc`, type `:wq`, press Enter |
 | `fatal: not a git repository` | You're in the wrong folder. `pwd`, then `cd "$WORK/<quest repo>"` |
+| The container won't start | Is Docker running? Then `F1` → **Dev Containers: Rebuild Container** |
+| `Your .env was made somewhere else` | You ran `make setup` outside the container, or moved the folder: `make setup FORCE=1` |
 | `make: *** No rule to make target` | `make` commands run from the **lab** folder: `cd "$LAB"` |
 | `cd: /logbook: No such file or directory` | `$WORK` is empty. Run `source .env` in the lab folder |
 | `Please tell me who you are` | The two `git config` lines in Step 1 |
@@ -150,6 +174,8 @@ See [`docs/INSTRUCTOR.md`](docs/INSTRUCTOR.md): timing, answers, follow-up exerc
 
 ```
 .env.sample           template for your personal .env (make setup)
+.devcontainer/        the dev container: image, VS Code settings
+compose.yaml          the container service that the dev container uses
 Makefile              student commands (make help)
 quests/               the quests, one page each
 app/                  the ship's status board, a small Python web app you copy in Quest 2

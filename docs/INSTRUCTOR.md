@@ -4,7 +4,7 @@ There are no servers, no cloud costs and nothing to seal. Each participant needs
 
 ## Before class
 
-1. **Rehearse:** `cd admin && make rehearse` plays all six quests in a temporary folder with a pretend GitHub, including common wrong answers. It takes under a minute and leaves your settings alone. It needs `jq`.
+1. **Rehearse:** `cd admin && make rehearse` plays all six quests in a temporary folder with a pretend GitHub, including common wrong answers. It takes under a minute and leaves your settings alone. It needs `jq`, which the dev container already has.
 2. **Do Quests 2 and 3 once for real** with a second person. The rehearsal can't test GitHub's own pages or logins.
 3. **Send the [welcome message](../examples/student-welcome-message.md)** a few days ahead. Creating a GitHub account and running `gh auth login` are the slowest parts, so get them done before class.
 4. **Plan the pairs.** Put people of similar experience together, or ask the more experienced one to keep their hands off the keyboard.
@@ -87,9 +87,17 @@ Quest 6's keys look like `FAKE-BEACON-` plus random characters. They're made on 
 
 The lab works as a folder inside a larger repo. The scripts find their own location, practice repos are created outside the lab, and Quests 2 and 3 use a separate repo each pair creates from `app/`. Three things to change:
 
-* `.devcontainer/` only works from the top of a repo, so move it or merge it there.
+* VS Code only offers a dev container for the folder you open. Open this lab's folder rather than the whole repo, or give the big repo its own `.devcontainer/`. `/workspace` is then only this lab, without the outer repo's `.git`. Practice repos aren't affected.
 * Update the `git clone` and `cd` lines in the README and welcome message.
 * Don't have pairs do the pull request quests in the shared repo itself. Everyone would need write access, and pairs would collide with each other.
+
+## The dev container
+
+`.devcontainer/devcontainer.json` uses the `lab` service in `compose.yaml`: Ubuntu 24.04, a non-root user called `student`, and the lab folder at `/workspace`. After it's created, `scripts/verify-env.sh` confirms the tools are there.
+
+* Ask people to open it **before** class. The first build downloads several hundred megabytes, which is slow on shared Wi-Fi.
+* Docker Desktop needs a paid plan for commercial use at larger companies. People on work laptops should check, use Docker Engine, or install the tools themselves.
+* Named volumes hold the practice repos, git settings and GitHub login. On a shared computer, run `docker compose down --volumes` afterwards.
 
 ## Common issues
 
